@@ -88,18 +88,18 @@ const DATA = {"v": "MoUJv4XZAADJmAAATrQAAAISrYNw5wGAGDVVIByqaswyhQm/hdkAAMmYAABO
     o=vec4(agx(c*.86),1.); }`);
   const DEPTH = prog(`in vec4 aP; uniform mat4 SM; uniform mat3 R; uniform float K; void main(){ vec4 p=SM*vec4(R*(aP.xyz*K),1.); gl_Position=vec4(p.xyz*2.-1.,1.); }`, `void main(){}`);
   const FL = prog(`
-  in vec3 aP; uniform mat4 VP; uniform mat3 R; uniform vec3 at; uniform float r0,L; out vec3 l; void main(){ l=vec3(aP.xy*r0*(1.7+1.9*aP.z),-aP.z*L); gl_Position=VP*vec4(R*(at+l),1.); }`, TONE + `
+  in vec3 aP; uniform mat4 VP; uniform mat3 R; uniform vec3 at; uniform float r0,L; out vec3 l; void main(){ l=vec3(aP.xy*r0*2.1,-aP.z*L); gl_Position=VP*vec4(R*(at+l),1.); }`, TONE + `
   precision highp sampler3D; in vec3 l; out vec4 o; uniform sampler3D tF; uniform vec3 cl; uniform float r0,L,tm,seed,amp;
-  void main(){ vec3 rd=normalize(l-cl); float Rm=r0*3.6, a=max(dot(rd.xy,rd.xy),1e-5), b=dot(l.xy,rd.xy), c=dot(l.xy,l.xy)-Rm*Rm; float t1=(-b+sqrt(max(b*b-a*c,0.)))/a; float tz=rd.z>0.?-l.z/rd.z:(-L-l.z)/min(rd.z,-1e-5); t1=min(t1,tz);
-    const int N=26; float ds=t1/float(N), j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), T=1.; vec3 A=vec3(0.); float dr=ds/r0;
-    for(int i=0;i<N;i++){ vec3 p=l+rd*ds*(float(i)+j); float k=clamp(-p.z/L,0.,1.); vec2 u=p.xy/r0; float z=p.z/r0;
-      float w=texture(tF,vec3(seed,.3,z*.030+tm*.95)).r-.5, w2=texture(tF,vec3(.7,seed,z*.030+tm*.95)).r-.5; u+=vec2(w,w2)*k*1.15;
-      float rh=length(u); float n=texture(tF,vec3(u*.115+seed,z*.052+tm*1.55)).r, m=texture(tF,vec3(u*.27-seed,z*.115+tm*2.5)).g; float f=n*.62+m*.38;
-      float wide=.80+.86*k, edge=wide*(.50+(.40+.75*k)*f*1.35); float d=smoothstep(edge,edge*(.42-.34*k),rh); d*=smoothstep(0.,.012,k); float br=smoothstep(.10,1.,k); d=clamp(d*(1.+.55*br)-br*(1.30-f*1.35),0.,1.); d*=1.-smoothstep(.55,1.,k);
-      float core=exp(-rh*rh/(.26+.16*k))*pow(1.-k,1.25); float dia=exp(-rh*rh*6.5)*pow(.5+.5*cos(z*1.95+1.2),7.)*exp(-k*4.6);
-      float h=core*1.22+d*(.50-.30*k)+(f-.5)*.50*d; vec3 e=mix(vec3(.95,.17,.025),vec3(3.0,1.10,.22),smoothstep(.10,.42,h)); e=mix(e,vec3(9.5,7.2,4.4),smoothstep(.42,1.05,h)); e+=vec3(9.,8.,6.6)*dia*.85;
-      e+=vec3(.10,.26,1.05)*exp(-k*26.)*1.6; A+=T*e*d*dr*.62; T*=exp(-d*dr*(.95-.72*k));
-      A+=T*vec3(1.,.36,.085)*exp(-rh*1.25)*(1.-k)*(1.-k)*dr*.075*smoothstep(3.5,1.2,rh); }
+  void main(){ vec3 rd=normalize(l-cl); float Rm=r0*2.1, a=max(dot(rd.xy,rd.xy),1e-5), b=dot(l.xy,rd.xy), c=dot(l.xy,l.xy)-Rm*Rm; float t1=(-b+sqrt(max(b*b-a*c,0.)))/a; float tz=rd.z>0.?-l.z/rd.z:(-L-l.z)/min(rd.z,-1e-5); t1=min(t1,tz);
+    const int N=38; float ds=t1/float(N), j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+floor(tm*60.)*.618034), T=1.; vec3 A=vec3(0.); float dr=ds/r0;
+    for(int i=0;i<N;i++){ vec3 p=l+rd*ds*(float(i)+j); float k=clamp(-p.z/L,0.,1.); vec2 u=p.xy/r0; float z=p.z/r0, rh=length(u); vec2 an=u/(rh+.45);
+      float n=texture(tF,vec3(u*.21+seed,z*.020+tm*4.7)).r, m=texture(tF,vec3(u*.46-seed,z*.034+tm*7.9)).g, q=texture(tF,vec3(an*.30+seed*3.,tm*5.3+z*.010)).g;
+      float cell=.5+.5*cos(z*2.05+.4), w=(1.06+.16*cell*exp(-k*2.))*(1.-.46*pow(k,1.5)), edge=w*(.96+.62*(m-.5)*(.25+k)), len=.70+.44*q-.14*rh*rh;
+      float d=smoothstep(edge,edge*.58,rh)*smoothstep(0.,.010,k)*(1.-smoothstep(len*.62,len,k));
+      float core=smoothstep(w*.82,w*.10,rh)*(1.-smoothstep(len*.45,len*.97,k))*mix(.62+.50*cell,1.,.25*k), dia=exp(-rh*rh*6.)*pow(cell,4.)*exp(-k*2.);
+      float h=core*(.60+.62*n)+d*.24*(.4+1.2*m); vec3 e=mix(vec3(1.5,.30,.035),vec3(5.2,1.85,.36),smoothstep(.10,.40,h)); e=mix(e,vec3(12.,9.2,5.9),smoothstep(.42,.95,h)); e+=vec3(17.,15.5,13.5)*dia*core;
+      e+=vec3(6.,4.6,2.8)*exp(-k*9.)*smoothstep(1.,.2,rh/w); A+=T*e*d*dr*.55; T*=exp(-d*dr*.62);
+      A+=T*vec3(1.,.40,.10)*exp(-rh*rh*.55)*(1.-k)*(1.-k)*dr*.15*smoothstep(2.1,1.,rh); }
     o=vec4(agx(A*.95)*amp,(1.-T)*amp*.92); }`);
   const GLO = prog(`in vec2 aP; uniform mat4 VP; uniform mat3 R; uniform vec3 at; uniform float rad; out vec2 q; void main(){ q=aP; gl_Position=VP*vec4(R*at+vec3(aP*rad,.02),1.); }`, `
   in vec2 q; out vec4 o; uniform float amp; void main(){ float d=length(q); float g=exp(-d*d*9.); vec3 c=vec3(1.,.44,.13)*g*.85+vec3(1.,.86,.62)*exp(-d*d*42.)*1.1+vec3(1.,.35,.08)*exp(-d*3.4)*.22*smoothstep(1.,.55,d); o=vec4(c*amp,1.); }`);
@@ -151,11 +151,11 @@ const DATA = {"v": "MoUJv4XZAADJmAAATrQAAAISrYNw5wGAGDVVIByqaswyhQm/hdkAAMmYAABO
   const b2 = document.getElementById('b2'); b2.onclick = () => { engGoal = engGoal ? 0 : 1; b2.textContent = engGoal ? '엔진 끄기' : '엔진 켜기'; b2.setAttribute('aria-pressed', String(!!engGoal)); dirty = true; };
   addEventListener('resize', () => { dirty = true; });
   const noz = new Float32Array(DATA.f.filter(f => f.core).flatMap(f => [f.c[0], f.c[1], f.c[2] + f.h / 2 - .35]));
-  const PL = DATA.f.filter(f => !f.core).map((f, i) => ({at: [f.c[0], f.c[1], f.c[2] + f.h / 2 + .06], r: f.w / 2 * (f.h > 1.8 ? .80 : .92), L: f.h * (f.h > 1.8 ? 1.75 : 2.05), s: (i * .137 + .11) % 1}));
+  const PL = DATA.f.filter(f => !f.core).map((f, i) => ({at: [f.c[0], f.c[1], f.c[2] + f.h / 2 + .06], r: f.w / 2 * (f.h > 1.8 ? .88 : .96), L: f.h * (f.h > 1.8 ? .90 : 1.04), s: (i * .137 + .11) % 1}));
   function draw() {
     const dpr = Math.min(devicePixelRatio || 1, 2) * res, W = Math.round(stage.clientWidth * dpr), H = Math.round(stage.clientHeight * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const asp = W / H, bob = calm ? 0 : Math.sin(tm * 1.1) * .05 * eng, R = rot(now.yaw, now.pit + (calm ? 0 : Math.sin(tm * .8) * .008));
-    const f = 3.9, dist = (asp < 1 ? 23.5 / Math.max(asp, .42) * .62 + 8.2 : 23.0) / now.zoom * f / 3.9, up = (asp < 1 ? -.60 : -.80) * Math.cos(now.pit), cam = [0, up, dist], zn = 1, zf = 90;
+    const f = 3.9, dist = (asp < 1 ? 23.5 / Math.max(asp, .42) * .62 + 8.2 : 23.0) / now.zoom * f / 3.9, up = (asp < 1 ? -.10 : -.28) * Math.cos(now.pit), cam = [0, up, dist], zn = 1, zf = 90;
     const P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (zf + zn) / (zn - zf), -1, 0, 0, 2 * zf * zn / (zn - zf), 0]), V = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -up + bob, -dist, 1]), VP = mul(P, V);
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(DEPTH.p); gl.uniformMatrix4fv(DEPTH.u.SM, false, SM); gl.uniformMatrix3fv(DEPTH.u.R, false, R); gl.uniform1f(DEPTH.u.K, DATA.k); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4); gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, DATA.n, gl.UNSIGNED_SHORT, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -163,7 +163,7 @@ const DATA = {"v": "MoUJv4XZAADJmAAATrQAAAISrYNw5wGAGDVVIByqaswyhQm/hdkAAMmYAABO
     gl.useProgram(MESH.p); const u = MESH.u; gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniformMatrix3fv(u.R, false, R); gl.uniform1f(u.K, DATA.k); gl.uniform3fv(u.cam, cam); gl.uniform1f(u.fire, eng * (calm ? 1 : .90 + .09 * Math.sin(tm * 31) + .07 * Math.sin(tm * 53))); gl.uniform3fv(u.noz, noz); ['tA', 'tM', 'tN', 'tO', 'tS'].forEach((n, i) => gl.uniform1i(u[n], i)); gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, DATA.n, gl.UNSIGNED_SHORT, 0);
     if (eng > .02) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.useProgram(FL.p); const q = FL.u; gl.uniformMatrix4fv(q.VP, false, VP); gl.uniformMatrix3fv(q.R, false, R); gl.uniform1f(q.tm, tm); gl.uniform1i(q.tF, 5); gl.bindVertexArray(flv);
-      PL.map(e => [e, R[2] * e.at[0] + R[5] * e.at[1] + R[8] * (e.at[2] - e.L * .4)]).sort((a, b) => a[1] - b[1]).forEach(([e]) => { const d = [cam[0], cam[1] - bob, cam[2]], c = [0, 1, 2].map(i => R[i * 3] * d[0] + R[i * 3 + 1] * d[1] + R[i * 3 + 2] * d[2] - e.at[i]); const pw = .25 + .75 * eng, fk = calm ? 1 : 1 + .05 * Math.sin(tm * 41 + e.s * 9) + .04 * Math.sin(tm * 67 + e.s * 5);
+      PL.map(e => [e, R[2] * e.at[0] + R[5] * e.at[1] + R[8] * (e.at[2] - e.L * .4)]).sort((a, b) => a[1] - b[1]).forEach(([e]) => { const d = [cam[0], cam[1] - bob, cam[2]], c = [0, 1, 2].map(i => R[i * 3] * d[0] + R[i * 3 + 1] * d[1] + R[i * 3 + 2] * d[2] - e.at[i]); const pw = .25 + .75 * eng, fk = calm ? 1 : 1 + .035 * Math.sin(tm * 97 + e.s * 9) + .025 * Math.sin(tm * 151 + e.s * 5);
         gl.uniform3fv(q.at, e.at); gl.uniform3fv(q.cl, c); gl.uniform1f(q.r0, e.r); gl.uniform1f(q.L, e.L * pw * fk); gl.uniform1f(q.seed, e.s); gl.uniform1f(q.amp, Math.min(1, eng * 1.5)); gl.drawElements(gl.TRIANGLES, fi.length, gl.UNSIGNED_SHORT, 0); });
       gl.disable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
       gl.useProgram(GLO.p); gl.uniformMatrix4fv(GLO.u.VP, false, VP); gl.uniformMatrix3fv(GLO.u.R, false, R); gl.bindVertexArray(sq); const down = Math.max(0, -R[8]), g = Math.min(1, Math.max(0, (down - .30) / .6));
